@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>数字炸弹 · 途小跃冒险</title>
+<style>
+  @font-face{
+    font-family:"ZCOOL KuaiLe";
+    src:url("./assets/fonts/ZCOOLKuaiLe.ttf") format("truetype");
+    font-weight:400;font-style:normal;font-display:swap;
+  }
+  :root{
+    --blue:#2e8fe8;
+    --deep:#1767b8;
+    --sky:#dff3ff;
+    --glass:rgba(255,255,255,.58);
+    --line:rgba(255,255,255,.9);
+    --ink:#20527f;
+    --muted:#6e97b8;
+    --green:#20b486;
+    --red:#f0534f;
+    --gold:#f5a623;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:"Yuanti SC","圆体-简","PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    font-size:17px;
+    color:var(--ink);
+    background:linear-gradient(135deg,#d9f0ff 0%,#eefaff 38%,#cfeaff 72%,#bcdfff 100%);
+    min-height:100vh;
+    overflow-x:hidden;
+    position:relative;
+  }
+  /* 背景气泡 */
+  .blob{position:fixed;border-radius:50%;filter:blur(2px);pointer-events:none;z-index:0;
+    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(150,210,255,.35));
+    box-shadow:inset 0 0 30px rgba(255,255,255,.8),0 10px 30px rgba(80,150,210,.12);}
+  .b1{width:280px;height:280px;top:-90px;left:-70px;animation:float 9s ease-in-out infinite;}
+  .b2{width:180px;height:180px;top:120px;right:60px;animation:float 7s ease-in-out infinite reverse;}
+  .b3{width:340px;height:340px;bottom:-150px;right:-80px;animation:float 11s ease-in-out infinite;}
+  .b4{width:120px;height:120px;bottom:90px;left:8%;animation:float 8s ease-in-out infinite reverse;}
+  @keyframes float{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-22px) translateX(12px)}}
+  .bubble{position:fixed;border:1px solid rgba(255,255,255,.8);border-radius:50%;pointer-events:none;z-index:0;
+    background:rgba(255,255,255,.22);animation:rise 12s linear infinite;}
+  @keyframes rise{from{transform:translateY(110vh);opacity:0}20%{opacity:.8}to{transform:translateY(-20vh);opacity:0}}
+
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:20px 22px 24px;}
+  .glass{
+    background:var(--glass);
+    backdrop-filter:blur(22px) saturate(165%);
+    -webkit-backdrop-filter:blur(22px) saturate(165%);
+    border:1px solid var(--line);
+    box-shadow:0 20px 55px rgba(62,135,198,.18),inset 0 1px 0 rgba(255,255,255,.95);
+    border-radius:30px;
+  }
+
+  /* 3D 圆滑艺术字 */
+  .art{
+    font-family:"ZCOOL KuaiLe","Yuanti SC","圆体-简","Arial Rounded MT Bold","PingFang SC",sans-serif;
+    font-weight:400;letter-spacing:3px;
+    color:#2e8fe8;
+    -webkit-text-stroke:1.6px rgba(255,255,255,.98);
+    paint-order:stroke fill;
+    text-shadow:
+      0 1px 0 #d9f0ff,
+      0 2px 0 #9fd4ff,
+      0 3px 0 #5aa9ec,
+      0 6px 10px rgba(31,103,173,.22);
+  }
+  .art-green{color:#5fdbb2;text-shadow:0 1px 0 #d3fbec,0 2px 0 #9cebd1,0 3px 0 #38b892,0 6px 10px rgba(20,150,110,.2);}
+  .art-red{color:#ff8b82;text-shadow:0 1px 0 #ffd7d2,0 2px 0 #ffb0a8,0 3px 0 #e45a52,0 6px 10px rgba(190,50,45,.2);}
+  .art-gold{color:#ffd06a;text-shadow:0 1px 0 #fff4cf,0 2px 0 #ffdf9b,0 3px 0 #dd9a2e,0 6px 10px rgba(190,130,20,.22);}
+
+  /* 顶部 */
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:16px;}
+  .brand{display:flex;align-items:center;gap:14px;}
+  .brand-mark{width:66px;height:66px;display:grid;place-items:center;flex:none;}
+  .brand-mark img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(40,110,180,.28));animation:bombFloat 5s ease-in-out infinite;}
+  .brand h1{font-size:42px;color:#2e8fe8;line-height:1.25;}
+  .brand p{font-size:14px;color:var(--muted);letter-spacing:4px;margin-top:2px;}
+  .sound-btn{width:48px;height:48px;border-radius:50%;border:1px solid #fff;cursor:pointer;font-size:20px;
+    background:rgba(255,255,255,.7);box-shadow:0 6px 15px rgba(60,140,210,.18);transition:.2s;}
+  .sound-btn:hover{transform:translateY(-2px);background:#fff;}
+
+  /* 设置页 */
+  .setup-grid{display:grid;grid-template-columns:1.06fr .94fr;gap:26px;align-items:stretch;}
+  .panel{padding:22px 32px 24px;}
+  .panel-title{font-size:26px;color:var(--deep);margin-bottom:4px;display:flex;align-items:center;gap:10px;}
+  .panel-sub{font-size:15px;color:var(--muted);margin-bottom:16px;}
+  .field{margin-bottom:14px;}
+  .label{font-size:17px;font-weight:700;color:#3b76a8;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .label .dot{width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px rgba(46,143,232,.14);}
+  .presets{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+  .chip{border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.52);color:#4d83b0;
+    padding:9px 17px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;transition:.2s;}
+  .chip:hover{background:#fff;transform:translateY(-2px);}
+  .chip.active{background:linear-gradient(160deg,#4aa7f5,#2776d0);color:#fff;box-shadow:0 7px 16px rgba(46,143,232,.35);border-color:transparent;}
+  .range-row{display:flex;align-items:center;gap:12px;}
+  .num-input,.txt-input{
+    width:100%;border:1px solid rgba(255,255,255,.95);outline:none;border-radius:15px;
+    background:rgba(255,255,255,.72);padding:15px 18px;font-size:18px;color:var(--deep);font-weight:700;
+    box-shadow:inset 0 2px 5px rgba(80,140,190,.09);transition:.2s;
+  }
+  .num-input:focus,.txt-input:focus{border-color:#7ec2ff;box-shadow:0 0 0 4px rgba(110,185,255,.22);background:#fff;}
+  .range-row span{color:var(--muted);font-weight:700;}
+  .stepper{display:flex;align-items:center;gap:10px;}
+  .step-btn{width:46px;height:46px;flex:none;border-radius:13px;border:1px solid #fff;cursor:pointer;
+    background:rgba(255,255,255,.78);color:var(--blue);font-size:23px;font-weight:800;transition:.15s;}
+  .step-btn:hover{background:#fff;transform:scale(1.05);}
+  .stepper input{text-align:center;}
+  .hint{font-size:14px;color:var(--muted);margin-top:4px;min-height:14px;}
+  .hint:empty{display:none;}
+  .hint.warn{color:#e26a52;font-weight:700;}
+  .primary{
+    width:100%;border:none;cursor:pointer;border-radius:18px;padding:14px;font-size:22px;font-weight:900;
+    font-family:"ZCOOL KuaiLe","Yuanti SC","圆体-简","Arial Rounded MT Bold","PingFang SC",sans-serif;letter-spacing:2px;color:#fff;
+    background:linear-gradient(160deg,#57b4fa,#2a82dc 60%,#1c69bc);
+    box-shadow:0 10px 0 #1a63ae,0 18px 28px rgba(35,110,190,.35),inset 0 2px 2px rgba(255,255,255,.6);
+    transition:transform .12s,box-shadow .12s;margin-top:4px;
+  }
+  .primary:hover{transform:translateY(-2px);box-shadow:0 12px 0 #1a63ae,0 22px 32px rgba(35,110,190,.4),inset 0 2px 2px rgba(255,255,255,.6);}
+  .primary:active{transform:translateY(7px);box-shadow:0 3px 0 #1a63ae,0 8px 14px rgba(35,110,190,.3);}
+  .ghost{background:rgba(255,255,255,.72);border:1px solid #fff;color:#4a80b0;border-radius:14px;padding:12px 22px;
+    font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 14px rgba(60,140,210,.16);transition:.2s;}
+  .ghost:hover{background:#fff;transform:translateY(-2px);}
+
+  /* 吉祥物展示 */
+  .hero{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+    min-height:480px;padding:20px 26px 20px;background:linear-gradient(170deg,rgba(255,255,255,.72),rgba(215,240,255,.48));}
+  .hero-glow{position:absolute;width:330px;height:330px;border-radius:50%;top:70px;left:50%;transform:translateX(-50%);
+    background:radial-gradient(circle,rgba(255,255,255,.95),rgba(150,215,255,.28) 60%,transparent 72%);}
+  .hero h2{font-size:46px;color:#2e8fe8;text-align:center;position:relative;z-index:2;margin-bottom:8px;}
+  .hero .tagline{font-size:15px;color:#6696bd;letter-spacing:2px;margin-bottom:10px;position:relative;z-index:2;}
+  .mascot{position:relative;z-index:2;width:min(100%,300px);height:330px;object-fit:contain;
+    filter:drop-shadow(0 22px 22px rgba(60,120,180,.25));animation:hop 3.6s ease-in-out infinite;}
+  @keyframes hop{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-13px) rotate(1.5deg)}}
+  .hero-bomb{position:absolute;z-index:4;width:104px;height:104px;object-fit:contain;left:9%;bottom:145px;
+    filter:drop-shadow(0 12px 14px rgba(40,90,150,.28));animation:bombFloat 5s ease-in-out infinite;}
+  @keyframes bombFloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-10px) rotate(5deg)}}
+  .float-digit{position:absolute;z-index:4;object-fit:contain;animation:floaty 4.5s ease-in-out infinite;}
+  .float-bomb{position:absolute;z-index:4;object-fit:contain;
+    filter:drop-shadow(0 8px 10px rgba(40,90,150,.26));animation:floaty 5s ease-in-out infinite;}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(6deg)}}
+  .bubble-tip{position:relative;z-index:3;margin-top:2px;padding:13px 20px;border-radius:16px;font-size:16px;color:#3b78aa;
+    background:rgba(255,255,255,.78);border:1px solid #fff;box-shadow:0 8px 20px rgba(60,140,210,.14);text-align:center;}
+  .rules{display:flex;gap:10px;justify-content:center;margin-top:16px;position:relative;z-index:2;flex-wrap:wrap;}
+  .rule{font-size:13px;color:#5a8db8;background:rgba(255,255,255,.65);border:1px solid #fff;border-radius:20px;padding:7px 14px;}
+
+  /* 游戏页 */
+  .hidden{display:none !important;}
+  .game-grid{display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:stretch;}
+  .game-main{padding:28px 30px;}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px;}
+  .stat{border-radius:18px;padding:14px;text-align:center;background:rgba(255,255,255,.62);border:1px solid #fff;
+    box-shadow:0 8px 18px rgba(60,140,210,.12);}
+  .stat .k{font-size:13px;color:var(--muted);letter-spacing:1px;margin-bottom:5px;}
+  .stat .v{font-size:27px;font-weight:400;color:var(--deep);font-family:"ZCOOL KuaiLe","Yuanti SC","圆体-简",sans-serif;}
+  .progress{height:10px;border-radius:99px;background:rgba(255,255,255,.75);overflow:hidden;margin-bottom:24px;border:1px solid #fff;}
+  .progress i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#6cc8ff,#2e8fe8);transition:width .45s cubic-bezier(.2,.8,.2,1);}
+  .guess-box{display:flex;gap:12px;align-items:center;}
+  .guess-box .txt-input{flex:1;font-size:27px;text-align:center;padding:17px;}
+  .guess-btn{border:none;cursor:pointer;border-radius:17px;padding:17px 28px;font-size:20px;font-weight:900;color:#fff;white-space:nowrap;
+    background:linear-gradient(160deg,#ffca6b,#f39b2d);box-shadow:0 7px 0 #cf7d1c,0 14px 22px rgba(230,150,40,.3);transition:.12s;}
+  .guess-btn:active{transform:translateY(5px);box-shadow:0 2px 0 #cf7d1c;}
+  .err{color:#dc5b4a;font-size:14px;min-height:20px;margin-top:8px;font-weight:700;}
+  .history-title{font-size:16px;color:#4e83b0;font-weight:800;margin:20px 0 10px;}
+  .history{display:flex;flex-wrap:wrap;gap:9px;min-height:46px;align-content:flex-start;}
+  .h-chip{min-width:50px;text-align:center;padding:9px 13px;border-radius:12px;font-size:17px;font-weight:800;
+    background:rgba(255,255,255,.75);border:1px solid #fff;box-shadow:0 4px 10px rgba(60,140,210,.12);animation:pop .3s ease;}
+  .h-chip.safe{color:#188f6c;background:rgba(215,250,238,.9);}
+  .h-chip.boom{color:#d63f3a;background:rgba(255,225,222,.92);}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .side{padding:22px 22px 8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;overflow:hidden;
+    background:linear-gradient(170deg,rgba(255,255,255,.7),rgba(208,238,255,.5));}
+  .side .mascot{height:290px;width:250px;}
+  .side-bomb{position:absolute;left:8px;top:10px;width:78px;height:78px;object-fit:contain;z-index:3;
+    filter:drop-shadow(0 8px 10px rgba(40,90,150,.25));animation:bombFloat 6s ease-in-out infinite reverse;}
+  .tip-card{width:100%;border-radius:18px;background:rgba(255,255,255,.72);border:1px solid #fff;padding:10px 12px;font-size:15px;
+    color:#5d8cb5;line-height:1.55;box-shadow:0 8px 18px rgba(60,140,210,.12);transform:translateY(-10px);}
+  .tip-card b{color:var(--deep);}
+
+  /* 弹层 */
+  .overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;
+    background:rgba(180,220,250,.42);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+    animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{width:min(100%,520px);padding:34px 32px 30px;text-align:center;position:relative;overflow:hidden;
+    background:linear-gradient(165deg,rgba(255,255,255,.9),rgba(224,244,255,.78));
+    border:1px solid rgba(255,255,255,.98);border-radius:32px;
+    box-shadow:0 30px 70px rgba(45,110,175,.3),inset 0 1px 0 #fff;
+    animation:riseIn .42s cubic-bezier(.2,1.2,.3,1);}
+  @keyframes riseIn{from{transform:translateY(40px) scale(.92);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+  .modal .mini-mascot{width:150px;height:165px;object-fit:contain;margin:0 auto 4px;display:block;
+    filter:drop-shadow(0 12px 14px rgba(60,120,180,.22));animation:hop 3s ease-in-out infinite;}
+  .modal .mini-mascot.sad{width:170px;height:180px;animation:sadShiver 1.5s ease-in-out infinite;}
+  .modal .mini-mascot.win{width:240px;height:210px;margin-bottom:0;}
+  @keyframes sadShiver{0%,100%{transform:translateX(0) rotate(-2deg)}25%{transform:translateX(-3px) rotate(1deg)}50%{transform:translateX(2px) rotate(-1deg)}75%{transform:translateX(-2px) rotate(2deg)}}
+  .modal > :not(.boom-fx){position:relative;z-index:2;}
+  .modal .boom-fx{position:absolute;z-index:1;left:50%;top:-40px;transform:translateX(-50%);width:360px;height:360px;
+    object-fit:contain;opacity:.65;pointer-events:none;animation:boomPulse 2.6s ease-in-out infinite;}
+  @keyframes boomPulse{0%,100%{transform:translateX(-50%) scale(1);opacity:.55}50%{transform:translateX(-50%) scale(1.08);opacity:.8}}
+  .explosion-flash{position:fixed;inset:0;z-index:30;display:grid;place-items:center;pointer-events:none;
+    background:rgba(255,245,235,.32);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:flashOut .85s ease forwards;}
+  .explosion-flash img{width:min(72vw,520px);animation:boomIn .85s cubic-bezier(.2,1.3,.4,1) forwards;}
+  @keyframes boomIn{from{transform:scale(.2) rotate(-20deg);opacity:0}45%{transform:scale(1.05) rotate(4deg);opacity:1}to{transform:scale(1.35) rotate(8deg);opacity:0}}
+  @keyframes flashOut{0%{opacity:1}70%{opacity:1}to{opacity:0}}
+  .modal h2{font-size:50px;line-height:1.35;margin-bottom:8px;color:var(--blue);}
+  .modal p{font-size:16px;color:#5b8ab4;line-height:1.8;margin-bottom:18px;}
+  .reveal{background:rgba(255,255,255,.7);border:1px solid #fff;border-radius:16px;padding:13px;margin:0 0 20px;
+    font-size:15px;color:#6b93b5;}
+  .reveal b{color:#e25650;font-size:18px;letter-spacing:1px;}
+  .modal-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+  .modal-actions .primary{width:auto;padding:14px 28px;margin:0;font-size:17px;}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden;}
+  .confetti i{position:absolute;top:-20px;width:9px;height:16px;border-radius:2px;animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+  .shake{animation:shake .45s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+
+  @media(max-width:860px){
+    .setup-grid,.game-grid{grid-template-columns:1fr;}
+    .hero{min-height:470px;}
+    .hero .mascot{height:280px;}
+    .brand h1{font-size:32px;}
+    .wrap{padding:20px 14px 40px;}
+    .panel{padding:24px 20px;}
+  }
+  @media(max-width:480px){
+    .stats{grid-template-columns:repeat(3,1fr);gap:7px;}
+    .stat{padding:10px 4px;}
+    .stat .v{font-size:21px;}
+    .stat .k{font-size:12px;}
+    .guess-box{flex-direction:column;}
+    .guess-btn{width:100%;}
+    .brand h1{font-size:27px;}
+    .art{font-size:30px !important;}
+    .modal h2{font-size:38px;}
+    .modal p{font-size:15px;}
+    .hero-bomb{width:74px;height:74px;bottom:128px;left:5%;}
+    .side-bomb{width:58px;height:58px;}
+    .modal .boom-fx{width:280px;height:280px;top:-20px;}
+    .brand-mark{width:54px;height:54px;}
+    .brand-mark img{width:52px;height:52px;}
+    .float-digit{width:38px !important;height:38px !important;}
+    .modal .mini-mascot.sad{width:140px;height:150px;}
+    .modal .mini-mascot.win{width:190px;height:170px;}
+  }
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+<div id="bubbles"></div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="brand-mark"><img src="./assets/bomb.png" alt="炸弹" /></div>
+      <div>
+        <h1 class="art">数字炸弹</h1>
+        <p>途小跃 · 幸运挑战</p>
+      </div>
+    </div>
+    <button class="sound-btn" id="soundBtn" title="音效开关" aria-label="音效开关">🔊</button>
+  </header>
+
+  <!-- 设置界面 -->
+  <section id="setupScreen" class="setup-grid">
+    <div class="glass panel">
+      <div class="panel-title">⚙️ 游戏设置</div>
+      <div class="panel-sub">设置完成后，系统会随机埋下炸弹，小心别踩到哦！</div>
+
+      <div class="field">
+        <div class="label"><span class="dot"></span> 数字范围</div>
+        <div class="presets">
+          <button class="chip active" data-min="1" data-max="50">1 ～ 50</button>
+          <button class="chip" data-min="1" data-max="100">1 ～ 100</button>
+          <button class="chip" data-min="1" data-max="200">1 ～ 200</button>
+          <button class="chip" id="customChip" data-custom="1">自定义</button>
+        </div>
+        <div class="range-row">
+          <input id="minVal" class="num-input" type="number" value="1" aria-label="最小值" />
+          <span>～</span>
+          <input id="maxVal" class="num-input" type="number" value="50" aria-label="最大值" />
+        </div>
+        <div class="hint" id="rangeHint"></div>
+      </div>
+
+      <div class="field">
+        <div class="label"><span class="dot"></span> 炸弹数量</div>
+        <div class="stepper">
+          <button class="step-btn" data-step="bomb" data-d="-1">−</button>
+          <input id="bombVal" class="num-input" type="number" value="3" min="1" aria-label="炸弹数量" />
+          <button class="step-btn" data-step="bomb" data-d="1">＋</button>
+        </div>
+        <div class="hint" id="bombHint"></div>
+      </div>
+
+      <div class="field">
+        <div class="label"><span class="dot"></span> 游戏轮次（选择机会）</div>
+        <div class="stepper">
+          <button class="step-btn" data-step="round" data-d="-1">−</button>
+          <input id="roundVal" class="num-input" type="number" value="8" min="1" aria-label="游戏轮次" />
+          <button class="step-btn" data-step="round" data-d="1">＋</button>
+        </div>
+        <div class="hint" id="roundHint"></div>
+      </div>
+
+      <button class="primary" id="startBtn">开始挑战 →</button>
+    </div>
+
+    <div class="glass hero">
+      <div class="hero-glow"></div>
+      <div class="tagline">SAFE OR BOOM?</div>
+      <h2 class="art">别踩到炸弹！</h2>
+      <img class="mascot" src="./assets/mascot.png" alt="吉祥物途小跃举着荧光棒" />
+      <img class="hero-bomb" src="./assets/bomb.png" alt="可爱炸弹" />
+      <img class="float-digit" style="top:26%;left:8%;width:54px;height:54px;animation-delay:.2s" src="./assets/numbers/number-7.png" alt="" />
+      <img class="float-digit" style="top:38%;right:9%;width:46px;height:46px;animation-delay:1s" src="./assets/numbers/number-3.png" alt="" />
+      <img class="float-digit" style="top:54%;right:14%;width:48px;height:48px;animation-delay:1.8s" src="./assets/numbers/number-5.png" alt="" />
+      <img class="float-digit" style="top:73%;left:28%;width:50px;height:50px;animation-delay:2.4s" src="./assets/numbers/number-8.png" alt="" />
+      <img class="float-bomb" style="top:59%;right:6%;width:58px;height:58px;animation-delay:1.4s" src="./assets/bomb.png" alt="" />
+      <div class="bubble-tip">「跟着我一起，找出安全数字吧！」</div>
+      <div class="rules">
+        <span class="rule">🎯 选择数字</span><span class="rule">✅ 安全通过</span><span class="rule">💥 踩雷爆炸</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 游戏界面 -->
+  <section id="gameScreen" class="game-grid hidden">
+    <div class="glass game-main" id="gameMain">
+      <div class="stats">
+        <div class="stat"><div class="k">数字范围</div><div class="v" id="sRange">1-50</div></div>
+        <div class="stat"><div class="k">剩余轮次</div><div class="v" id="sRound">8</div></div>
+        <div class="stat"><div class="k">隐藏炸弹</div><div class="v" id="sBomb">3</div></div>
+      </div>
+      <div class="progress"><i id="progressBar"></i></div>
+      <div class="label"><span class="dot"></span> 输入你要选择的数字</div>
+      <div class="guess-box">
+        <input id="guessInput" class="txt-input" type="number" placeholder="输入数字…" aria-label="选择的数字" />
+        <button class="guess-btn" id="guessBtn">🔍 选它！</button>
+      </div>
+      <div class="err" id="guessErr"></div>
+      <div class="history-title">已选数字记录</div>
+      <div class="history" id="history"><span style="font-size:15px;color:#9ab9d2">还没有选择，快试试看吧～</span></div>
+    </div>
+    <aside class="glass side">
+      <img class="mascot" src="./assets/mascot-think.png" alt="吉祥物途小跃思考中" />
+      <img class="side-bomb" src="./assets/bomb.png" alt="可爱炸弹" />
+      <img class="float-digit" style="top:16%;left:7%;width:44px;height:44px;animation-delay:.3s" src="./assets/numbers/number-9.png" alt="" />
+      <img class="float-digit" style="top:28%;right:6%;width:50px;height:50px;animation-delay:1.1s" src="./assets/numbers/number-3.png" alt="" />
+      <img class="float-bomb" style="top:38%;right:8%;width:42px;height:42px;animation-delay:1.7s" src="./assets/bomb.png" alt="" />
+      <img class="float-digit" style="top:44%;left:9%;width:42px;height:42px;animation-delay:2.2s" src="./assets/numbers/number-7.png" alt="" />
+      <img class="float-bomb" style="top:12%;right:22%;width:30px;height:30px;animation-delay:.8s" src="./assets/bomb.png" alt="" />
+      <div class="tip-card">
+        <b>途小跃提示</b><br />
+        每选一次消耗 1 轮机会。踩到炸弹立即失败；用完所有轮次都没踩雷，你就赢啦！<br />
+        已选过的数字会被记录，别重复选择哦。
+      </div>
+      <button class="ghost" id="backBtn">← 返回设置</button>
+    </aside>
+  </section>
+</div>
+
+<div id="modalRoot"></div>
+<div id="confettiRoot"></div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const state = { min:1, max:50, bombs:3, rounds:8, bombSet:new Set(), tried:new Map(), left:8, sound:true, busy:false };
+
+  /* ---------- 背景气泡 ---------- */
+  (function makeBubbles(){
+    const root = $('bubbles');
+    for(let i=0;i<12;i++){
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      const size = 8 + Math.random()*26;
+      b.style.width = b.style.height = size+'px';
+      b.style.left = Math.random()*95+'vw';
+      b.style.animationDelay = (-Math.random()*12)+'s';
+      b.style.animationDuration = (9+Math.random()*9)+'s';
+      root.appendChild(b);
+    }
+  })();
+
+  /* ---------- 音效（Web Audio） ---------- */
+  let ac = null;
+  function audio(){ if(!ac) ac = new (window.AudioContext||window.webkitAudioContext)(); return ac; }
+  function tone(freq, dur, type='sine', vol=.12, delay=0){
+    if(!state.sound) return;
+    try{
+      const c = audio(), o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, c.currentTime+delay);
+      g.gain.setValueAtTime(0, c.currentTime+delay);
+      g.gain.linearRampToValueAtTime(vol, c.currentTime+delay+.02);
+      g.gain.exponentialRampToValueAtTime(.001, c.currentTime+delay+dur);
+      o.connect(g); g.connect(c.destination); o.start(c.currentTime+delay); o.stop(c.currentTime+delay+dur+.05);
+    }catch(e){}
+  }
+  function boomSound(){
+    if(!state.sound) return;
+    try{
+      const c = audio(), len = c.sampleRate*1.1, buf = c.createBuffer(1,len,c.sampleRate), d = buf.getChannelData(0);
+      for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/len, 2.2);
+      const src = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter();
+      f.type='lowpass'; f.frequency.value=700; src.buffer=buf; g.gain.value=.4;
+      src.connect(f); f.connect(g); g.connect(c.destination); src.start();
+    }catch(e){}
+  }
+  const sfx = {
+    click:()=>tone(620,.08,'sine',.07),
+    safe:()=>{tone(523,.15,'sine',.1);tone(659,.15,'sine',.1,.11);tone(784,.28,'sine',.1,.22);},
+    boom:boomSound,
+    win:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,.35,'triangle',.1,i*.13));}
+  };
+  $('soundBtn').addEventListener('click',()=>{
+    state.sound = !state.sound;
+    $('soundBtn').textContent = state.sound ? '🔊' : '🔇';
+    if(state.sound) sfx.click();
+  });
+
+  /* ---------- 设置校验 ---------- */
+  function clampInt(el, min, max, fallback){
+    let v = parseInt(el.value,10);
+    if(isNaN(v)) v = fallback;
+    v = Math.max(min, Math.min(max, v));
+    el.value = v; return v;
+  }
+  function validate(showErr){
+    const min = parseInt($('minVal').value,10), max = parseInt($('maxVal').value,10);
+    const bombs = parseInt($('bombVal').value,10), rounds = parseInt($('roundVal').value,10);
+    const errs = [];
+    if(!Number.isFinite(min) || !Number.isFinite(max) || min>=max) errs.push('数字范围的最大值必须大于最小值');
+    const size = (Number.isFinite(max)&&Number.isFinite(min)) ? max-min+1 : 0;
+    if(!Number.isFinite(bombs) || bombs<1) errs.push('炸弹数量至少为 1');
+    else if(size && bombs>=size) errs.push('炸弹数量必须小于范围内数字个数');
+    const safeCount = size - bombs;
+    if(!Number.isFinite(rounds) || rounds<1) errs.push('游戏轮次至少为 1');
+    else if(size && Number.isFinite(bombs) && bombs>=1 && bombs<size && rounds>safeCount)
+      errs.push(`安全数字只有 ${safeCount} 个，轮次最多 ${safeCount}，否则无法获胜`);
+    const result = {ok:errs.length===0, errs, min, max, bombs, rounds, size};
+    if(showErr){
+      $('rangeHint').textContent = errs.find(e=>e.includes('范围')) || (size?`范围内共 ${size} 个数字`:'');
+      $('rangeHint').className = 'hint'+(errs.some(e=>e.includes('范围'))?' warn':'');
+      $('bombHint').textContent = errs.find(e=>e.includes('炸弹')) || '';
+      $('bombHint').className = 'hint'+(errs.some(e=>e.includes('炸弹'))?' warn':'');
+      const validSafe = size && Number.isFinite(bombs) && bombs>=1 && bombs<size;
+      $('roundHint').textContent = errs.find(e=>e.includes('轮次')||e.includes('安全数字'))
+        || (validSafe?`安全数字共 ${safeCount} 个，最多可选 ${safeCount} 轮`:'');
+      $('roundHint').className = 'hint'+(errs.some(e=>e.includes('轮次')||e.includes('安全数字'))?' warn':'');
+    }
+    return result;
+  }
+  $('minVal').addEventListener('input',()=>{document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));validate(true);});
+  $('maxVal').addEventListener('input',()=>{document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));validate(true);});
+  $('bombVal').addEventListener('input',()=>validate(true));
+  $('roundVal').addEventListener('input',()=>validate(true));
+  document.querySelectorAll('.chip[data-min]').forEach(chip=>{
+    chip.addEventListener('click',()=>{
+      document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+      chip.classList.add('active');
+      $('minVal').value = chip.dataset.min; $('maxVal').value = chip.dataset.max;
+      validate(true); sfx.click();
+    });
+  });
+  $('customChip').addEventListener('click',()=>{
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    $('customChip').classList.add('active'); validate(true); sfx.click();
+    $('minVal').focus();
+  });
+  document.querySelectorAll('.step-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const id = btn.dataset.step==='bomb' ? 'bombVal' : 'roundVal';
+      const el = $(id);
+      el.value = clampInt(el, 1, 500, 1) + Number(btn.dataset.d);
+      el.value = clampInt(el, 1, 500, 1);
+      validate(true); sfx.click();
+    });
+  });
+
+  /* ---------- 游戏流程 ---------- */
+  function randomBombs(min,max,count){
+    const pool = [];
+    for(let i=min;i<=max;i++) pool.push(i);
+    for(let i=pool.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+    return new Set(pool.slice(0,count));
+  }
+  $('startBtn').addEventListener('click',()=>{
+    sfx.click();
+    const cfg = validate(true);
+    if(!cfg.ok){ showModal('warn','设置不正确','<h2 class="art art-gold" style="font-size:40px">检查设置</h2>',''+cfg.errs[0]+'',''); return; }
+    state.min=cfg.min; state.max=cfg.max; state.bombs=cfg.bombs; state.rounds=cfg.rounds;
+    state.left=cfg.rounds; state.bombSet=randomBombs(cfg.min,cfg.max,cfg.bombs); state.tried=new Map(); state.busy=false;
+    $('sRange').textContent = cfg.min+'-'+cfg.max;
+    $('sRound').textContent = cfg.left;
+    $('sBomb').textContent = cfg.bombs;
+    $('progressBar').style.width = '0%';
+    $('guessInput').value=''; $('guessErr').textContent='';
+    $('history').innerHTML = '<span style="font-size:15px;color:#9ab9d2">还没有选择，快试试看吧～</span>';
+    $('setupScreen').classList.add('hidden');
+    $('gameScreen').classList.remove('hidden');
+    $('guessInput').focus();
+  });
+  $('backBtn').addEventListener('click',()=>{
+    sfx.click();
+    $('gameScreen').classList.add('hidden');
+    $('setupScreen').classList.remove('hidden');
+    validate(true);
+  });
+  function submitGuess(){
+    if(state.busy) return;
+    const raw = $('guessInput').value.trim();
+    const n = parseInt(raw,10);
+    $('guessErr').textContent='';
+    if(raw==='' || !Number.isInteger(n)){ $('guessErr').textContent='请输入一个有效的整数'; return; }
+    if(n<state.min || n>state.max){ $('guessErr').textContent=`数字需在 ${state.min} ～ ${state.max} 之间`; return; }
+    if(state.tried.has(n)){ $('guessErr').textContent='这个数字已经选过啦，换一个吧'; return; }
+    state.busy = true;
+    const isBomb = state.bombSet.has(n);
+    state.tried.set(n, isBomb?'boom':'safe');
+    state.left--;
+    renderHistory();
+    $('sRound').textContent = state.left;
+    $('progressBar').style.width = ((state.rounds-state.left)/state.rounds*100)+'%';
+    $('guessInput').value='';
+    if(isBomb){
+      sfx.boom();
+      $('gameMain').classList.add('shake');
+      setTimeout(()=>$('gameMain').classList.remove('shake'),500);
+      const flash = document.createElement('div');
+      flash.className = 'explosion-flash';
+      flash.innerHTML = '<img src="./assets/explosion.png" alt="炸弹爆炸特效" />';
+      document.body.appendChild(flash);
+      setTimeout(()=>flash.remove(),900);
+      setTimeout(()=>{
+        const list = [...state.bombSet].sort((a,b)=>a-b).join('、');
+        showModal('boom', '炸弹爆炸！',
+          '<h2 class="art art-red">炸弹爆炸！</h2>',
+          `你选的数字 <b style="color:#e25650">${n}</b> 是炸弹，挑战失败。<br>别灰心，再来一局！`,
+          `<div class="reveal">本局炸弹位置：<b>${list}</b></div>`,
+          [{label:'🔄 再来一局',primary:true,fn:restart},{label:'返回设置',primary:false,fn:backToSetup}]);
+      },880);
+    } else if(state.left===0) {
+      sfx.win();
+      setTimeout(()=>{
+        showModal('win','游戏胜利！',
+          '<h2 class="art art-gold">游戏胜利！</h2>',
+          `太棒了！你在 ${state.rounds} 轮内成功避开了所有炸弹，途小跃为你欢呼！`,
+          `<div class="reveal">本局炸弹位置：<b>${[...state.bombSet].sort((a,b)=>a-b).join('、')}</b></div>`,
+          [{label:'🎊 再玩一次',primary:true,fn:restart},{label:'返回设置',primary:false,fn:backToSetup}]);
+        confetti();
+      },300);
+    } else {
+      sfx.safe();
+      setTimeout(()=>{
+        showModal('safe','安全通过',
+          '<h2 class="art art-green">安全通过！</h2>',
+          `数字 <b style="color:#188f6c">${n}</b> 很安全，继续前进！<br>你还剩 <b style="color:#188f6c">${state.left}</b> 次机会。`,
+          '',[{label:'继续挑战 →',primary:true,fn:closeModal}]);
+        setTimeout(()=>$('guessInput').focus(),120);
+      },260);
+    }
+  }
+  $('guessBtn').addEventListener('click',submitGuess);
+  $('guessInput').addEventListener('keydown',e=>{ if(e.key==='Enter') submitGuess(); });
+  function renderHistory(){
+    const h = $('history');
+    h.innerHTML = [...state.tried.entries()].map(([n,type])=>
+      `<span class="h-chip ${type}">${type==='safe'?'✅':'💥'} ${n}</span>`).join('');
+  }
+  function restart(){ closeModal(); $('startBtn').click(); }
+  function backToSetup(){ closeModal(); $('backBtn').click(); }
+
+  /* ---------- 弹层 ---------- */
+  function showModal(type, title, titleHtml, bodyHtml, extraHtml, actions){
+    const root = $('modalRoot');
+    const actionHtml = (actions||[]).map((a,i)=>
+      `<button class="${a.primary?'primary':'ghost'}" data-i="${i}">${a.label}</button>`).join('');
+    const mascotSrc = {safe:'./assets/mascot-like.png',boom:'./assets/mascot-sad.png',win:'./assets/mascot-trophy.png',warn:'./assets/mascot-think.png'}[type] || './assets/mascot.png';
+    root.innerHTML = `<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="${title}">
+      ${type==='boom' ? '<img class="boom-fx" src="./assets/explosion.png" alt="爆炸特效" />' : ''}
+      <img class="mini-mascot ${type==='boom'?'sad':''} ${type==='win'?'win':''}" src="${mascotSrc}" alt="途小跃" />
+      ${titleHtml}
+      <p>${bodyHtml}</p>
+      ${extraHtml||''}
+      <div class="modal-actions">${actionHtml}</div>
+    </div></div>`;
+    root.querySelectorAll('.modal-actions button').forEach(btn=>{
+      btn.addEventListener('click',()=>{ sfx.click(); (actions[Number(btn.dataset.i)].fn||closeModal)(); });
+    });
+    root.querySelector('.overlay').addEventListener('click',e=>{
+      if(e.target.classList.contains('overlay') && type==='safe') closeModal();
+    });
+  }
+  function closeModal(){ $('modalRoot').innerHTML=''; state.busy=false; }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && $('modalRoot').innerHTML && $('modalRoot').querySelector('.art-green')) closeModal();
+  });
+  function confetti(){
+    const root = $('confettiRoot');
+    const colors = ['#4aa7f5','#ffcf5a','#5bdbb0','#ff8f87','#a78bfa','#ffffff'];
+    let html='';
+    for(let i=0;i<90;i++){
+      const l=Math.random()*100, d=2+Math.random()*2.5, delay=Math.random()*1.2;
+      const c=colors[i%colors.length];
+      html+=`<i style="left:${l}vw;background:${c};animation-duration:${d}s;animation-delay:${delay}s;transform:rotate(${Math.random()*180}deg)"></i>`;
+    }
+    root.innerHTML = '<div class="confetti">'+html+'</div>';
+    setTimeout(()=>{root.innerHTML='';},5200);
+  }
+
+  validate(true);
+})();
+</script>
+</body>
+</html>
